@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ka">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ფეხბურთის პროცენტული კალკულატორი</title>
+    <style>
+        :root {
+            --bg: #0f1724;
+            --card: #0b1220;
+            --accent: #06b6d4;
+            --muted: #9aa6b2;
+            --glass: rgba(255, 255, 255, 0.03)
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #021024 0%, #07172a 100%);
+            color: #e6eef6;
+            padding: 24px
+        }
+
+        .card {
+            width: 100%;
+            max-width: 720px;
+            background: linear-gradient(180deg, var(--card), #071124);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 30px rgba(2, 6, 23, 0.6);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 20px
+        }
+
+        p.lead {
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px
+        }
+
+        input[type=number],
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: var(--glass);
+            color: inherit
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px
+        }
+
+        button {
+            border: 0;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #022;
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        button.secondary {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--muted)
+        }
+
+        .result {
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap
+        }
+
+        .result .box {
+            flex: 1;
+            padding: 8px;
+            border-radius: 8px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.01), transparent);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            min-width: 200px
+        }
+
+        .big {
+            font-size: 22px;
+            font-weight: 700
+        }
+
+        .small {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        footer {
+            margin-top: 14px;
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        @media(max-width:560px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>ფეხბურთის პროცენტული კალკულატორი</h1>
+        <p class="lead">ჩაწერე ბოლო N თამაშში პარამეტრები (მაგალითად: რამდენჯერ გაუშვა გუნდი გოლი, რამდენ მატჩში გავიდა
+            2+ გოლი და რამდენჯერ დაფიქსირდა "ორივეს გატანა") — პროგრამა გამოითვლის პროცენტს.</p>
+
+        <div class="grid">
+            <div>
+                <label>სულ მატჩების რაოდენობა (N)</label>
+                <input id="total" type="number" min="1" value="10" />
+            </div>
+            <div>
+                <label>რამდენჯერ გაუშვა გუნდი გოლი (მაგ. 7)</label>
+                <input id="conceded" type="number" min="0" value="7" />
+            </div>
+
+            <div>
+                <label>რამდენ მატჩში იყო 2 ან მეტი გოლი (მაგ. 6)</label>
+                <input id="twoPlus" type="number" min="0" value="6" />
+            </div>
+
+            <div>
+                <label>რამდენ მატჩში დაფიქსირდა ორივეს გატანა (BTTS - ორივეს გოლი)</label>
+                <input id="btts" type="number" min="0" value="5" />
+            </div>
+
+            <div>
+                <label>პროცენტის ფორმატი</label>
+                <select id="format">
+                    <option value="round">სრული პროცენტი (მაგ: 70%)</option>
+                    <option value="one">ერთიანი დაწოლა (1 ციფრი) (მაგ: 70.0%)</option>
+                    <option value="two">ორი ციფრი (მაგ: 70.00%)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button id="calc">გამოთვალე</button>
+            <button class="secondary" id="reset">გასუფთავება</button>
+        </div>
+
+        <div class="result" aria-live="polite">
+            <div class="box">
+                <div class="small">მატჩების რაოდენობა</div>
+                <div id="outTotal" class="big">10</div>
+            </div>
+            <div class="box">
+                <div class="small">გადაგებული გოლების შემთხვევები</div>
+                <div id="outConceded" class="big">7</div>
+            </div>
+            <div class="box">
+                <div class="small">2+ გოლიანი მატჩების რაოდენობა</div>
+                <div id="outTwoPlus" class="big">6</div>
+            </div>
+            <div class="box">
+                <div class="small">ორივეს გატანა (BTTS)</div>
+                <div id="outBTTS" class="big">5</div>
+            </div>
+        </div>
+
+        <div id="percentResults" style="margin-top:12px"></div>
+
+        <footer>შეიყვანე მონაცემები და დააჭირე "გამოთვალე" — პროგრამა ავტომატურად გამოთვლის პროცენტულობას ყველა
+            პარამეტრზე.</footer>
+    </div>
+
+    <script>
+        const totalIn = document.getElementById('total');
+        const concededIn = document.getElementById('conceded');
+        const twoPlusIn = document.getElementById('twoPlus');
+        const bttsIn = document.getElementById('btts');
+        const formatIn = document.getElementById('format');
+        const calcBtn = document.getElementById('calc');
+        const resetBtn = document.getElementById('reset');
+
+        const outTotal = document.getElementById('outTotal');
+        const outConceded = document.getElementById('outConceded');
+        const outTwoPlus = document.getElementById('outTwoPlus');
+        const outBTTS = document.getElementById('outBTTS');
+        const percentResults = document.getElementById('percentResults');
+
+        function fmt(v) {
+            const f = formatIn.value;
+            if (!isFinite(v)) return '—';
+            if (f === 'round') return Math.round(v) + '%';
+            if (f === 'one') return v.toFixed(1) + '%';
+            return v.toFixed(2) + '%';
+        }
+
+        function calc() {
+            const total = parseInt(totalIn.value) || 0;
+            const conceded = parseInt(concededIn.value) || 0;
+            const twoPlus = parseInt(twoPlusIn.value) || 0;
+            const btts = parseInt(bttsIn.value) || 0;
+
+            if (total <= 0) {
+                alert('გთხოვთ ჩაწეროთ დადებითი მატჩების რაოდენობა');
+                return;
+            }
+            if (conceded < 0 || conceded > total || twoPlus < 0 || twoPlus > total || btts < 0 || btts > total) {
+                alert('გთხოვთ შეიყვანოთ სწორი მნიშვნელობები 0-დან N-მდე');
+                return;
+            }
+
+            outTotal.textContent = total;
+            outConceded.textContent = conceded;
+            outTwoPlus.textContent = twoPlus;
+            outBTTS.textContent = btts;
+
+            const percConceded = (conceded / total) * 100;
+            const percTwoPlus = (twoPlus / total) * 100;
+            const percBTTS = (btts / total) * 100;
+
+            percentResults.innerHTML = `
+        <div style="padding:12px;border-radius:8px;background:rgba(255,255,255,0.02);">
+          <div style="font-size:13px;color:var(--muted);">გოლის გაშვების ალბათობა</div>
+          <div style="font-weight:700;font-size:20px;margin-top:6px">${fmt(percConceded)}</div>
+          <div style="height:8px"></div>
+          <div style="font-size:13px;color:var(--muted);">2+ გოლიანი მატჩების ალბათობა</div>
+          <div style="font-weight:700;font-size:20px;margin-top:6px">${fmt(percTwoPlus)}</div>
+          <div style="height:8px"></div>
+          <div style="font-size:13px;color:var(--muted);">ორივეს გატანის ალბათობა (BTTS)</div>
+          <div style="font-weight:700;font-size:20px;margin-top:6px">${fmt(percBTTS)}</div>
+          <div style="margin-top:10px;color:var(--muted);font-size:13px">ფორმულა: (შესაბამისი შემთხვევები / სულ მატჩები) × 100</div>
+        </div>
+      `;
+        }
+
+        calcBtn.addEventListener('click', calc);
+        resetBtn.addEventListener('click', () => {
+            totalIn.value = 10; concededIn.value = 7; twoPlusIn.value = 6; bttsIn.value = 5; formatIn.value = 'round';
+            percentResults.innerHTML = '';
+            outTotal.textContent = totalIn.value; outConceded.textContent = concededIn.value; outTwoPlus.textContent = twoPlusIn.value; outBTTS.textContent = bttsIn.value;
+        });
+
+        calc();
+    </script>
+</body>
+
+</html>
